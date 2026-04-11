@@ -603,8 +603,8 @@ const CHAPTERS = [
     name: 'Screening',
     dnqp: 'Screening',
     instruments: [
-      { id: 'frail', name: 'FRAIL Scale', sub: 'Gebrechlichkeit · 0–5', start: null },
-      { id: 'fast',  name: 'FAST-Test',   sub: 'Schlaganfall · Notfall', start: null }
+      { id: 'frail', name: 'FRAIL Scale', sub: 'Gebrechlichkeit · 0–5', start: 'startFrail' },
+      { id: 'fast',  name: 'FAST-Test',   sub: 'Schlaganfall · Notfall', start: 'startFast' }
     ]
   }
 ];
@@ -2195,6 +2195,269 @@ function finishBarthel() {
     risk: risk,
     hint: hint
   });
+}
+
+// ========== FRAIL ==========
+// FRAIL Scale — 5 binäre Items (0/1), Summe 0–5.
+// Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
+// Quelle: Morley et al. (2012) — Simple Frailty Questionnaire.
+const FRAIL = [
+  {
+    letter: 'F', title: 'Fatigue · Erschöpfung',
+    desc: 'Überwiegend erschöpft in den letzten 4 Wochen?',
+    options: [
+      { n: 0, text: 'Nein' },
+      { n: 1, text: 'Ja, überwiegend' }
+    ]
+  },
+  {
+    letter: 'R', title: 'Resistance · Widerstand',
+    desc: '1 Stockwerk ohne Pause steigen möglich?',
+    options: [
+      { n: 0, text: 'Ja, ohne Schwierigkeit' },
+      { n: 1, text: 'Nein, nur mit Pause' }
+    ]
+  },
+  {
+    letter: 'A', title: 'Ambulation · Gehfähigkeit',
+    desc: '1 Häuserblock ohne Hilfe gehen möglich?',
+    options: [
+      { n: 0, text: 'Ja, ohne Schwierigkeit' },
+      { n: 1, text: 'Nein, nur mit Hilfe' }
+    ]
+  },
+  {
+    letter: 'I', title: 'Illnesses · Erkrankungen',
+    // Liste der 11 relevanten Erkrankungen laut Kompendium:
+    // HTN, DM, Krebs, COPD, MI, HI, Angina, Asthma, Arthritis, Apoplex, Niere.
+    desc: 'HTN, DM, Ca, COPD, MI, HI, AP, Asthma, Arthritis, Apoplex, Niere',
+    options: [
+      { n: 0, text: '0–4 Erkrankungen' },
+      { n: 1, text: '≥5 Erkrankungen' }
+    ]
+  },
+  {
+    letter: 'L', title: 'Loss of Weight · Gewicht',
+    desc: 'Gewichtsverlust >5 % in den letzten 6 Monaten?',
+    options: [
+      { n: 0, text: 'Nein' },
+      { n: 1, text: 'Ja, >5 %' }
+    ]
+  }
+];
+
+function startFrail() {
+  state = { type: 'frail', step: 0, answers: [] };
+  document.getElementById('assessment-title').textContent = 'FRAIL';
+  renderFrailStep();
+  show('screen-assessment');
+}
+
+function renderFrailStep() {
+  const i = state.step;
+  const q = FRAIL[i];
+  document.getElementById('assessment-step').textContent = (i + 1) + '/' + FRAIL.length;
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = 'Frage ' + q.letter;
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.title;
+  content.appendChild(title);
+
+  const desc = document.createElement('div');
+  desc.className = 'q-desc';
+  desc.textContent = q.desc;
+  content.appendChild(desc);
+
+  q.options.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.setAttribute('data-focus', '');
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = o.n;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    txt.textContent = o.text;
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickFrail(o.n);
+    content.appendChild(el);
+  });
+
+  const sum = state.answers.reduce((a, b) => a + b, 0);
+  document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
+  document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + FRAIL.length;
+  content.scrollTop = 0;
+  resetFocus();
+}
+
+function pickFrail(n) {
+  state.answers.push(n);
+  state.step++;
+  if (state.step >= FRAIL.length) {
+    finishFrail();
+  } else {
+    renderFrailStep();
+  }
+}
+
+function finishFrail() {
+  const score = state.answers.reduce((a, b) => a + b, 0);
+  let risk, hint;
+  // Cutoffs nach Kompendium Maria-Hötte-Stift.
+  if (score === 0) {
+    risk = 'Robust';
+    hint = 'Kein Hinweis auf Frailty. Ressourcen erhalten, Aktivierung, nächstes Screening nach Plan.';
+  } else if (score <= 2) {
+    risk = 'Pre-Frail';
+    hint = 'Beginnende Gebrechlichkeit — Bewegung, Ernährung und Medikation prüfen, engmaschiger beobachten.';
+  } else {
+    risk = 'Frail (gebrechlich)';
+    hint = 'Ausgeprägte Frailty — umfassende geriatrische Abklärung, Sturz- und Ernährungsmanagement eskalieren.';
+  }
+  showResult({
+    title: 'FRAIL',
+    label: 'Gesamtscore (0–5)',
+    score: String(score),
+    risk: risk,
+    hint: hint
+  });
+}
+
+// ========== FAST ==========
+// FAST-Test — Schlaganfall-Notfall-Screening.
+// 3 Checks (Face, Arms, Speech); bei mindestens 1 positivem Befund:
+// SOFORT Notruf 112 — "Time is Brain".
+// Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
+//
+// Kein klassischer Score — die Zahl der auffälligen Checks wird
+// im Hinweistext ausgewiesen, die Auswertungslogik ist "any positive
+// → 112". Im Ergebnisscreen erscheint daher kein numerischer Score,
+// sondern entweder die Notfall-Meldung oder die Unauffälligkeits-Meldung.
+const FAST = [
+  {
+    letter: 'F', title: 'Face · Gesicht',
+    desc: 'Person bitten zu lächeln.',
+    options: [
+      { n: 0, head: 'Symmetrisch',        hint: 'Beide Mundwinkel gleich' },
+      { n: 1, head: 'Mundwinkel hängt',   hint: 'Einseitig herabhängend' }
+    ]
+  },
+  {
+    letter: 'A', title: 'Arms · Arme',
+    desc: 'Person bitten, beide Arme zu heben.',
+    options: [
+      { n: 0, head: 'Beide gleich',       hint: 'Kein Absinken' },
+      { n: 1, head: 'Arm sinkt ab',       hint: 'Oder nicht hebbar' }
+    ]
+  },
+  {
+    letter: 'S', title: 'Speech · Sprache',
+    desc: 'Person bitten, einen einfachen Satz nachzusprechen.',
+    options: [
+      { n: 0, head: 'Klar verständlich',  hint: 'Normal artikuliert' },
+      { n: 1, head: 'Verwaschen',         hint: 'Oder unverständlich' }
+    ]
+  }
+];
+
+function startFast() {
+  state = { type: 'fast', step: 0, answers: [] };
+  document.getElementById('assessment-title').textContent = 'FAST';
+  renderFastStep();
+  show('screen-assessment');
+}
+
+function renderFastStep() {
+  const i = state.step;
+  const q = FAST[i];
+  document.getElementById('assessment-step').textContent = (i + 1) + '/' + FAST.length;
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = 'Check ' + q.letter;
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.title;
+  content.appendChild(title);
+
+  const desc = document.createElement('div');
+  desc.className = 'q-desc';
+  desc.textContent = q.desc;
+  content.appendChild(desc);
+
+  q.options.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.setAttribute('data-focus', '');
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = o.n;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    const head = document.createElement('div');
+    head.className = 'opt-head';
+    head.textContent = o.head;
+    const sub = document.createElement('div');
+    sub.className = 'opt-hint';
+    sub.textContent = o.hint;
+    txt.appendChild(head);
+    txt.appendChild(sub);
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickFast(o.n);
+    content.appendChild(el);
+  });
+
+  const pos = state.answers.filter(a => a === 1).length;
+  document.getElementById('assessment-footer-l').textContent = pos > 0 ? 'Auffällig ' + pos : 'Unauffällig';
+  document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + FAST.length;
+  content.scrollTop = 0;
+  resetFocus();
+}
+
+function pickFast(n) {
+  state.answers.push(n);
+  state.step++;
+  if (state.step >= FAST.length) {
+    finishFast();
+  } else {
+    renderFastStep();
+  }
+}
+
+function finishFast() {
+  const positives = state.answers.filter(a => a === 1).length;
+  if (positives > 0) {
+    showResult({
+      title: 'FAST',
+      label: 'NOTFALL',
+      score: '',
+      risk: 'Schlaganfall-Verdacht · 112 SOFORT',
+      hint: 'Time is Brain. ' + positives + '/3 Checks auffällig. Notruf 112, Uhrzeit notieren, Vitalzeichen, Hausarzt und Angehörige informieren.'
+    });
+  } else {
+    showResult({
+      title: 'FAST',
+      label: 'Screening',
+      score: '',
+      risk: 'Keine Auffälligkeit',
+      hint: 'Alle 3 Checks unauffällig. Weitere Beobachtung nach Plan, bei neuen Symptomen erneut screenen.'
+    });
+  }
 }
 
 // ========== RESULT ==========
