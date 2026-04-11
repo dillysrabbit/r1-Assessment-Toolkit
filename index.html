@@ -145,6 +145,35 @@
     margin-top: 4px;
     line-height: 1.3;
   }
+  .list-item-kap {
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .list-item.muted {
+    border-left-color: var(--surface2);
+    opacity: 0.55;
+    cursor: default;
+  }
+  .list-item.muted .list-item-kap { color: var(--text-dim); }
+  .chapter-dnqp {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .chapter-empty {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 20px 6px;
+    line-height: 1.5;
+  }
 
   /* ===== QUESTION ===== */
   .q-label {
@@ -337,33 +366,30 @@
 <div id="screen-home" class="screen active">
   <div class="header">
     <button class="header-btn ghost">←</button>
-    <div class="header-title">Assessment</div>
+    <div class="header-title">Kompendium</div>
     <button class="header-btn ghost">←</button>
   </div>
-  <div class="content">
-    <div class="list-item" data-focus onclick="startBraden()">
-      <div class="list-item-title">Braden</div>
-      <div class="list-item-sub">Dekubitusrisiko · 6 Kriterien</div>
-    </div>
-    <div class="list-item" data-focus onclick="startBristol()">
-      <div class="list-item-title">Bristol</div>
-      <div class="list-item-sub">Stuhlform · 7 Typen</div>
-    </div>
-    <div class="list-item" data-focus onclick="startNRS()">
-      <div class="list-item-title">NRS</div>
-      <div class="list-item-sub">Schmerzintensität · 0–10</div>
-    </div>
-    <div class="list-item" data-focus onclick="startBesd()">
-      <div class="list-item-title">BESD</div>
-      <div class="list-item-sub">Schmerz bei Demenz · 5 Kriterien</div>
-    </div>
+  <div class="content" id="home-content"></div>
+</div>
+
+<!-- ===== CHAPTER SCREEN ===== -->
+<div id="screen-chapter" class="screen">
+  <div class="header">
+    <button class="header-btn" onclick="goHome()">←</button>
+    <div class="header-title" id="chapter-title">Kapitel</div>
+    <span class="header-step" id="chapter-step"></span>
+  </div>
+  <div class="content" id="chapter-content"></div>
+  <div class="footer">
+    <span id="chapter-footer-l"></span>
+    <span id="chapter-footer-r"></span>
   </div>
 </div>
 
 <!-- ===== ASSESSMENT SCREEN (generic: Braden, Bristol, BESD) ===== -->
 <div id="screen-assessment" class="screen">
   <div class="header">
-    <button class="header-btn" onclick="goHome()">←</button>
+    <button class="header-btn" onclick="goChapter()">←</button>
     <div class="header-title" id="assessment-title">Braden</div>
     <span class="header-step" id="assessment-step"></span>
   </div>
@@ -377,7 +403,7 @@
 <!-- ===== NRS SCREEN ===== -->
 <div id="screen-nrs" class="screen">
   <div class="header">
-    <button class="header-btn" onclick="goHome()">←</button>
+    <button class="header-btn" onclick="goChapter()">←</button>
     <div class="header-title">NRS · Schmerz</div>
     <span class="header-step">0–10</span>
   </div>
@@ -414,7 +440,7 @@
 <!-- ===== RESULT SCREEN ===== -->
 <div id="screen-result" class="screen">
   <div class="header">
-    <button class="header-btn" onclick="goHome()">←</button>
+    <button class="header-btn" onclick="goChapter()">←</button>
     <div class="header-title" id="result-title">Ergebnis</div>
     <button class="header-btn ghost">←</button>
   </div>
@@ -423,13 +449,14 @@
     <div class="result-score" id="result-score">0</div>
     <div class="result-risk" id="result-risk"></div>
     <div class="result-hint" id="result-hint"></div>
-    <button class="btn-primary" data-focus onclick="goHome()">Zurück zur Liste</button>
+    <button class="btn-primary" data-focus onclick="goChapter()">Zurück</button>
   </div>
 </div>
 
 <script>
 // ========== State & Navigation ==========
 let state = {};
+let currentChapter = null;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -441,62 +468,247 @@ function show(id) {
 
 function goHome() {
   state = {};
+  currentChapter = null;
+  renderHome();
   show('screen-home');
 }
 
+function goChapter() {
+  // Zurück-Ziel aus Assessment / NRS / Result: hoch ins Kapitel, falls
+  // wir über ein Kapitel gekommen sind. Sonst: Home.
+  if (currentChapter) {
+    renderChapter(currentChapter);
+    show('screen-chapter');
+  } else {
+    show('screen-home');
+  }
+}
+
+// ========== Kompendium — Kapitel-Struktur ==========
+// Nachbau des Assessment-Kompendiums Maria-Hötte-Stift / Caritas Münster.
+// Scope: nur skalenfähige Instrumente (Miktionsprotokoll, Wundassessment
+// TIME und DemTect wurden bewusst ausgelassen). Kapitel 5 (Chronische
+// Wunden) entfällt damit komplett. Jedes Instrument trägt optional eine
+// `start`-Funktion; fehlt sie, ist das Instrument noch nicht gebaut und
+// wird im Kapitel-Screen gedämpft dargestellt.
+const CHAPTERS = [
+  {
+    id: 'dekubitus',
+    num: 1,
+    name: 'Dekubitus',
+    dnqp: 'Dekubitusprophylaxe',
+    instruments: [
+      { id: 'braden',   name: 'Braden-Skala',        sub: '6 Kriterien · 6–23', start: 'startBraden' },
+      { id: 'phillips', name: 'Fingertest Phillips', sub: 'Wegdrückbar?',       start: null }
+    ]
+  },
+  {
+    id: 'sturz',
+    num: 2,
+    name: 'Sturz',
+    dnqp: 'Sturzprophylaxe',
+    instruments: [
+      { id: 'tinetti', name: 'Tinetti-Test (POMA)', sub: 'Gleichgewicht + Gang · 0–28', start: null }
+    ]
+  },
+  {
+    id: 'ernaehrung',
+    num: 3,
+    name: 'Ernährung',
+    dnqp: 'Ernährungsmanagement',
+    instruments: [
+      { id: 'mna', name: 'MNA-SF', sub: 'Mangelernährung · 0–14', start: null }
+    ]
+  },
+  {
+    id: 'kontinenz',
+    num: 4,
+    name: 'Kontinenz',
+    dnqp: 'Kontinenzförderung',
+    instruments: [
+      { id: 'bristol', name: 'Bristol Stool Scale', sub: '7 Stuhlformen', start: 'startBristol' }
+    ]
+  },
+  {
+    id: 'schmerz',
+    num: 6,
+    name: 'Schmerz',
+    dnqp: 'Schmerzmanagement',
+    instruments: [
+      { id: 'nrs',  name: 'NRS',  sub: 'Schmerzintensität · 0–10', start: 'startNRS' },
+      { id: 'besd', name: 'BESD', sub: 'Schmerz bei Demenz · 0–10', start: 'startBesd' },
+      { id: 'ecpa', name: 'ECPA', sub: 'Schwere Demenz · 0–32',     start: null }
+    ]
+  },
+  {
+    id: 'mund',
+    num: 7,
+    name: 'Mundgesundheit',
+    dnqp: 'Mundgesundheit',
+    instruments: [
+      { id: 'ohat', name: 'OHAT', sub: '8 Kategorien · 0–16', start: null }
+    ]
+  },
+  {
+    id: 'demenz',
+    num: 8,
+    name: 'Demenz',
+    dnqp: 'Demenz',
+    instruments: [
+      { id: 'mmst', name: 'MMST', sub: '11 Aufgaben · 0–30', start: null }
+    ]
+  },
+  {
+    id: 'mobilitaet',
+    num: 9,
+    name: 'Mobilität',
+    dnqp: 'Mobilität',
+    instruments: [
+      { id: 'barthel', name: 'Barthel-Index', sub: '10 ADL · 0–100', start: null }
+    ]
+  },
+  {
+    id: 'screening',
+    num: 10,
+    name: 'Screening',
+    dnqp: 'Screening',
+    instruments: [
+      { id: 'frail', name: 'FRAIL Scale', sub: 'Gebrechlichkeit · 0–5', start: null },
+      { id: 'fast',  name: 'FAST-Test',   sub: 'Schlaganfall · Notfall', start: null }
+    ]
+  }
+];
+
+function renderHome() {
+  const content = document.getElementById('home-content');
+  content.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const implCount = ch.instruments.filter(i => i.start).length;
+    const hasAny = ch.instruments.length > 0;
+    const item = document.createElement('div');
+    item.className = 'list-item';
+    if (hasAny) item.setAttribute('data-focus', '');
+    const kap = document.createElement('div');
+    kap.className = 'list-item-kap';
+    kap.textContent = 'KAP ' + String(ch.num).padStart(2, '0');
+    const title = document.createElement('div');
+    title.className = 'list-item-title';
+    title.textContent = ch.name;
+    const sub = document.createElement('div');
+    sub.className = 'list-item-sub';
+    sub.textContent = ch.dnqp + ' · ' + implCount + '/' + ch.instruments.length;
+    item.appendChild(kap);
+    item.appendChild(title);
+    item.appendChild(sub);
+    item.onclick = () => enterChapter(ch.id);
+    content.appendChild(item);
+  });
+}
+
+function enterChapter(id) {
+  currentChapter = id;
+  renderChapter(id);
+  show('screen-chapter');
+}
+
+function renderChapter(id) {
+  const ch = CHAPTERS.find(c => c.id === id);
+  if (!ch) return;
+  document.getElementById('chapter-title').textContent = ch.name;
+  document.getElementById('chapter-step').textContent = 'KAP ' + String(ch.num).padStart(2, '0');
+  const content = document.getElementById('chapter-content');
+  content.innerHTML = '';
+
+  const dnqp = document.createElement('div');
+  dnqp.className = 'chapter-dnqp';
+  dnqp.textContent = ch.dnqp;
+  content.appendChild(dnqp);
+
+  if (!ch.instruments.length) {
+    const empty = document.createElement('div');
+    empty.className = 'chapter-empty';
+    empty.textContent = 'Noch keine Instrumente hinterlegt.';
+    content.appendChild(empty);
+  } else {
+    ch.instruments.forEach(inst => {
+      const item = document.createElement('div');
+      item.className = 'list-item' + (inst.start ? '' : ' muted');
+      if (inst.start) item.setAttribute('data-focus', '');
+      const title = document.createElement('div');
+      title.className = 'list-item-title';
+      title.textContent = inst.name;
+      const sub = document.createElement('div');
+      sub.className = 'list-item-sub';
+      sub.textContent = inst.sub + (inst.start ? '' : ' · kommt bald');
+      item.appendChild(title);
+      item.appendChild(sub);
+      if (inst.start) {
+        item.onclick = () => window[inst.start]();
+      }
+      content.appendChild(item);
+    });
+  }
+
+  const impl = ch.instruments.filter(i => i.start).length;
+  document.getElementById('chapter-footer-l').textContent = ch.dnqp;
+  document.getElementById('chapter-footer-r').textContent = impl + '/' + ch.instruments.length;
+}
+
 // ========== BRADEN ==========
+// Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
+// Quelle: Bergstrom, Braden et al. (1987).
 const BRADEN = [
   {
-    title: 'Sensorische Wahrnehmung',
+    title: 'Sensorisches Empfindungsvermögen',
     options: [
-      { n: 1, text: 'Fehlt vollständig — keine Reaktion auf Schmerzreize' },
-      { n: 2, text: 'Stark eingeschränkt — reagiert nur auf Schmerz' },
-      { n: 3, text: 'Leicht eingeschränkt — reagiert auf Ansprache, teils unklar' },
-      { n: 4, text: 'Vorhanden — reagiert auf Ansprache, keine Einschränkung' }
+      { n: 1, text: 'Fehlt vollständig' },
+      { n: 2, text: 'Stark eingeschränkt' },
+      { n: 3, text: 'Leicht eingeschränkt' },
+      { n: 4, text: 'Vorhanden' }
     ]
   },
   {
     title: 'Feuchtigkeit',
     options: [
-      { n: 1, text: 'Ständig feucht — Schweiß, Urin, Stuhl' },
-      { n: 2, text: 'Oft feucht — mindestens einmal pro Schicht' },
-      { n: 3, text: 'Gelegentlich feucht — ca. einmal täglich' },
-      { n: 4, text: 'Selten feucht — Haut meist trocken' }
+      { n: 1, text: 'Ständig feucht' },
+      { n: 2, text: 'Oft feucht' },
+      { n: 3, text: 'Gelegentlich feucht' },
+      { n: 4, text: 'Selten feucht' }
     ]
   },
   {
     title: 'Aktivität',
     options: [
       { n: 1, text: 'Bettlägerig' },
-      { n: 2, text: 'An Stuhl gebunden — kann nicht selbst gehen' },
-      { n: 3, text: 'Geht gelegentlich — kurze Strecken mit Hilfe' },
-      { n: 4, text: 'Geht regelmäßig — mehrmals täglich ohne Hilfe' }
+      { n: 2, text: 'Sitzt auf' },
+      { n: 3, text: 'Geht gelegentlich' },
+      { n: 4, text: 'Geht regelmäßig' }
     ]
   },
   {
     title: 'Mobilität',
     options: [
-      { n: 1, text: 'Völlig immobil — keine eigene Positionsänderung' },
-      { n: 2, text: 'Stark eingeschränkt — nur kleine Änderungen' },
-      { n: 3, text: 'Leicht eingeschränkt — häufige kleine Änderungen' },
-      { n: 4, text: 'Volle Mobilität — eigenständige Lageänderung' }
+      { n: 1, text: 'Vollständig immobil' },
+      { n: 2, text: 'Stark eingeschränkt' },
+      { n: 3, text: 'Leicht eingeschränkt' },
+      { n: 4, text: 'Keine Einschränkungen' }
     ]
   },
   {
     title: 'Ernährung',
     options: [
-      { n: 1, text: 'Sehr schlecht — weniger als ⅓ der Mahlzeiten' },
-      { n: 2, text: 'Wahrscheinlich inadäquat — ca. ½ der Mahlzeiten' },
-      { n: 3, text: 'Angemessen — über ½ der Mahlzeiten' },
-      { n: 4, text: 'Ausgezeichnet — isst alle Mahlzeiten vollständig' }
+      { n: 1, text: 'Sehr schlecht' },
+      { n: 2, text: 'Wahrscheinlich unzureichend' },
+      { n: 3, text: 'Ausreichend' },
+      { n: 4, text: 'Gut' }
     ]
   },
   {
-    title: 'Reibung & Scherkräfte',
+    title: 'Reibung / Scherkräfte',
     options: [
-      { n: 1, text: 'Problem — rutscht im Bett, braucht viel Hilfe' },
-      { n: 2, text: 'Potenzielles Problem — rutscht leicht, begrenzte Mithilfe' },
-      { n: 3, text: 'Kein Problem — bewegt sich selbständig im Bett' }
+      { n: 1, text: 'Problem' },
+      { n: 2, text: 'Potenzielles Problem' },
+      { n: 3, text: 'Kein Problem' }
     ]
   }
 ];
@@ -562,6 +774,7 @@ function pickBraden(n) {
 function finishBraden() {
   const score = state.answers.reduce((a, b) => a + b, 0);
   let risk, hint;
+  // Risikoeinstufung nach Kompendium Maria-Hötte-Stift.
   if (score <= 9) {
     risk = 'Sehr hohes Risiko';
     hint = 'Sofortige Druckentlastung, vollständige Dekubitusprophylaxe, engmaschige Hautkontrolle und Dokumentation.';
@@ -571,12 +784,9 @@ function finishBraden() {
   } else if (score <= 14) {
     risk = 'Mittleres Risiko';
     hint = 'Planmäßige Lagerung und Prophylaxe-Maßnahmen, Hautzustand beobachten.';
-  } else if (score <= 18) {
+  } else {
     risk = 'Geringes Risiko';
     hint = 'Standardprophylaxe beibehalten, Haut regelmäßig beobachten.';
-  } else {
-    risk = 'Kein Risiko';
-    hint = 'Keine speziellen Maßnahmen erforderlich. Neubewertung bei Zustandsänderung.';
   }
   showResult({
     title: 'Braden',
@@ -909,7 +1119,9 @@ window.addEventListener('scrollUp',   () => focusMove(-1));
 window.addEventListener('scrollDown', () => focusMove(1));
 window.addEventListener('sideClick',  () => focusActivate());
 
-// Initial focus once the DOM is parsed
+// Initiales Rendering: Home-Screen mit allen Kapiteln aufbauen,
+// dann Scroll-Wheel-Fokus auf das erste Kapitel setzen.
+renderHome();
 resetFocus();
 </script>
 </body>
