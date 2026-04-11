@@ -901,10 +901,13 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Rabbit R1 Creations runtime hooks
-window.onScrollUp = () => focusMove(-1);
-window.onScrollDown = () => focusMove(1);
-window.onPTTDown = () => focusActivate();
+// Rabbit R1 Creations runtime hooks. The webview dispatches these as
+// DOM CustomEvents on window, not as on* properties — addEventListener
+// is the right way to subscribe. sideClick is a short press of the PTT
+// side button; a long press is handled by the OS for voice input.
+window.addEventListener('scrollUp',   () => focusMove(-1));
+window.addEventListener('scrollDown', () => focusMove(1));
+window.addEventListener('sideClick',  () => focusActivate());
 
 // Initial focus once the DOM is parsed
 resetFocus();
