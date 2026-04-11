@@ -594,7 +594,7 @@ const CHAPTERS = [
     name: 'Mobilität',
     dnqp: 'Mobilität',
     instruments: [
-      { id: 'barthel', name: 'Barthel-Index', sub: '10 ADL · 0–100', start: null }
+      { id: 'barthel', name: 'Barthel-Index', sub: '10 ADL · 0–100', start: 'startBarthel' }
     ]
   },
   {
@@ -2015,6 +2015,182 @@ function finishMmst() {
   showResult({
     title: 'MMST',
     label: 'Gesamtscore (0–30)',
+    score: String(score),
+    risk: risk,
+    hint: hint
+  });
+}
+
+// ========== BARTHEL ==========
+// Barthel-Index — funktionale Selbständigkeit in 10 ADL-Items.
+// Heterogene Punkteskala (0/5/10 oder 0/5/10/15), Summe 0–100.
+// Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
+// Quelle: Mahoney & Barthel (1965), Hamburger Manual.
+//
+// Grundsatz aus dem Hamburger Manual: bewertet wird der tatsächliche
+// Zustand, nicht das Potenzial. Dieser Hinweis erscheint im q-label
+// als dauerhafte Erinnerung an die Pflegekraft.
+const BARTHEL = [
+  {
+    title: 'Essen / Trinken',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Mit Hilfe (anreichen, zerkl.)' },
+      { n: 10, text: 'Selbständig, auch zerkleinern' }
+    ]
+  },
+  {
+    title: 'Umsetzen (Bett ↔ Rollstuhl)',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Erhebliche Hilfe (Lifter / 2 P.)' },
+      { n: 10, text: 'Geringe Hilfe (verbal, Sichern)' },
+      { n: 15, text: 'Selbständig' }
+    ]
+  },
+  {
+    title: 'Körperpflege',
+    options: [
+      { n: 0, text: 'Nicht möglich' },
+      { n: 5, text: 'Selbständig' }
+    ]
+  },
+  {
+    title: 'Toilettenbenutzung',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Mit Hilfe' },
+      { n: 10, text: 'Selbständig (inkl. Reinigung)' }
+    ]
+  },
+  {
+    title: 'Baden / Duschen',
+    options: [
+      { n: 0, text: 'Nicht möglich' },
+      { n: 5, text: 'Selbständig' }
+    ]
+  },
+  {
+    title: 'Gehen (50 m, ebener Grund)',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Selbständig mit Rollstuhl' },
+      { n: 10, text: 'Mit Hilfe einer Person' },
+      { n: 15, text: 'Selbständig (Hilfsmittel ok)' }
+    ]
+  },
+  {
+    title: 'Treppen steigen',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Mit Hilfe (verbal / physisch)' },
+      { n: 10, text: 'Selbständig (Geländer ok)' }
+    ]
+  },
+  {
+    title: 'An- / Auskleiden',
+    options: [
+      { n: 0,  text: 'Nicht möglich' },
+      { n: 5,  text: 'Mit Hilfe (≥ Hälfte selbst)' },
+      { n: 10, text: 'Selbständig (Knöpfe, Schuhe)' }
+    ]
+  },
+  {
+    title: 'Stuhlkontrolle',
+    options: [
+      { n: 0,  text: 'Inkontinent' },
+      { n: 5,  text: 'Gelegentlich (≤1×/Woche)' },
+      { n: 10, text: 'Kontinent' }
+    ]
+  },
+  {
+    title: 'Urinkontrolle',
+    options: [
+      { n: 0,  text: 'Inkontinent' },
+      { n: 5,  text: 'Gelegentlich (≤1×/Tag)' },
+      { n: 10, text: 'Kontinent (auch Selbstkath.)' }
+    ]
+  }
+];
+
+function startBarthel() {
+  state = { type: 'barthel', step: 0, answers: [] };
+  document.getElementById('assessment-title').textContent = 'Barthel';
+  renderBarthelStep();
+  show('screen-assessment');
+}
+
+function renderBarthelStep() {
+  const i = state.step;
+  const q = BARTHEL[i];
+  document.getElementById('assessment-step').textContent = (i + 1) + '/' + BARTHEL.length;
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = 'ADL ' + (i + 1) + ' · Ist-Zustand';
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.title;
+  content.appendChild(title);
+
+  q.options.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.setAttribute('data-focus', '');
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = o.n;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    txt.textContent = o.text;
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickBarthel(o.n);
+    content.appendChild(el);
+  });
+
+  const sum = state.answers.reduce((a, b) => a + b, 0);
+  document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
+  document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + BARTHEL.length;
+  content.scrollTop = 0;
+  resetFocus();
+}
+
+function pickBarthel(n) {
+  state.answers.push(n);
+  state.step++;
+  if (state.step >= BARTHEL.length) {
+    finishBarthel();
+  } else {
+    renderBarthelStep();
+  }
+}
+
+function finishBarthel() {
+  const score = state.answers.reduce((a, b) => a + b, 0);
+  let risk, hint;
+  // Cutoffs nach Kompendium Maria-Hötte-Stift.
+  // Anmerkung: die Punkte 0/5/10/15 erlauben nur Vielfache von 5,
+  // Scores 31–34 bzw. 81–84 sind daher nicht erreichbar — die Lücken
+  // in den Kompendium-Bereichen sind Darstellungsquirk, nicht Lücke.
+  if (score >= 85) {
+    risk = 'Selbständig / punktuell hilfsbedürftig';
+    hint = 'Weitgehend eigenständig. Ressourcen erhalten, Aktivierung anbieten, Erhebung 1×/Quartal.';
+  } else if (score >= 35) {
+    risk = 'Hilfsbedürftig';
+    hint = 'Regelmäßige Unterstützung nötig — Maßnahmenplan SIS TF2, Hilfsmittel prüfen.';
+  } else {
+    risk = 'Weitgehend pflegeabhängig';
+    hint = 'Umfassende Pflege nötig. Kontraktur- und Dekubitusprophylaxe, Transfertechnik, Angehörige einbeziehen.';
+  }
+  showResult({
+    title: 'Barthel',
+    label: 'Gesamtscore (0–100)',
     score: String(score),
     risk: risk,
     hint: hint
