@@ -529,7 +529,7 @@ const CHAPTERS = [
     name: 'Sturz',
     dnqp: 'Sturzprophylaxe',
     instruments: [
-      { id: 'tinetti', name: 'Tinetti-Test (POMA)', sub: 'Gleichgewicht + Gang · 0–28', start: null }
+      { id: 'tinetti', name: 'Tinetti-Test (POMA)', sub: 'Gleichgewicht + Gang · 0–26', start: 'startTinetti' }
     ]
   },
   {
@@ -907,6 +907,249 @@ function pickPhillips(key) {
       hint: 'Nicht wegdrückbare Rötung. Sofort: Druckentlastung, Arzt, Wunddoku, Foto.'
     });
   }
+}
+
+// ========== TINETTI ==========
+// Tinetti-Test (POMA) — Performance Oriented Mobility Assessment.
+// Zwei Teile: Teil 1 Gleichgewicht (9 Items) + Teil 2 Gang (10 Items).
+// Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
+// Quelle: Tinetti (1986) — Performance Oriented Mobility Assessment.
+//
+// Hinweis zur Skala: das Kompendium gibt als Gesamtmaximum 28 Punkte an
+// (Original Tinetti 1986: 16 GG + 12 Gang). Die dort ausgedruckten
+// 9 Gleichgewichts-Items summieren sich jedoch auf max. 14 Punkte — das
+// Original-Item „Attempts to rise" (0–2) fehlt in der Kompendium-Fassung.
+// Die tatsächliche Maximalsumme dieser 19-Item-Variante ist daher 26.
+// Die Risiko-Cutoffs aus dem Kompendium (≥24 / 19–23 / <19) bleiben
+// inhaltlich gültig und werden unverändert übernommen.
+const TINETTI = [
+  // Teil 1 — Gleichgewicht (9 Items, max 14)
+  {
+    part: 'Gleichgewicht', title: 'Gleichgewicht im Sitzen',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Sicher' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Aufstehen vom Stuhl',
+    options: [
+      { n: 0, text: 'Nicht ohne Hilfe' },
+      { n: 1, text: 'Mit Armen' },
+      { n: 2, text: 'Ohne Arme' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Stehversuch (5 Sek.)',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Sicher mit Hilfe' },
+      { n: 2, text: 'Sicher ohne Hilfe' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Stehsicherheit',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Sicher mit Hilfe' },
+      { n: 2, text: 'Sicher ohne Hilfe' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Balance Augentest',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Sicher' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Drehung 360° — Sicherheit',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Sicher' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Drehung 360° — Kontinuität',
+    options: [
+      { n: 0, text: 'Diskontinuierlich' },
+      { n: 1, text: 'Kontinuierlich' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Hinsetzen',
+    options: [
+      { n: 0, text: 'Unsicher' },
+      { n: 1, text: 'Mit Armlehne' },
+      { n: 2, text: 'Sicher' }
+    ]
+  },
+  {
+    part: 'Gleichgewicht', title: 'Brustbein-Stoßtest',
+    options: [
+      { n: 0, text: 'Fällt' },
+      { n: 1, text: 'Schwankt' },
+      { n: 2, text: 'Stabil' }
+    ]
+  },
+  // Teil 2 — Gang (10 Items, max 12)
+  {
+    part: 'Gang', title: 'Schrittauslösung',
+    options: [
+      { n: 0, text: 'Zögern' },
+      { n: 1, text: 'Keine Zögerung' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schrittlänge rechts',
+    options: [
+      { n: 0, text: 'Überholt nicht' },
+      { n: 1, text: 'Überholt' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schritthöhe rechts',
+    options: [
+      { n: 0, text: 'Nicht vom Boden' },
+      { n: 1, text: 'Vollständig angehoben' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schrittlänge links',
+    options: [
+      { n: 0, text: 'Überholt nicht' },
+      { n: 1, text: 'Überholt' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schritthöhe links',
+    options: [
+      { n: 0, text: 'Nicht vom Boden' },
+      { n: 1, text: 'Vollständig angehoben' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schrittsymmetrie',
+    options: [
+      { n: 0, text: 'Ungleich' },
+      { n: 1, text: 'Gleich' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schrittkontinuität',
+    options: [
+      { n: 0, text: 'Nicht flüssig' },
+      { n: 1, text: 'Flüssig' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Wegabweichung',
+    options: [
+      { n: 0, text: 'Deutlich' },
+      { n: 1, text: 'Leicht' },
+      { n: 2, text: 'Geradeaus' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Rumpfstabilität',
+    options: [
+      { n: 0, text: 'Schwanken' },
+      { n: 1, text: 'Mit Hilfe' },
+      { n: 2, text: 'Ohne Hilfe' }
+    ]
+  },
+  {
+    part: 'Gang', title: 'Schrittbreite',
+    options: [
+      { n: 0, text: 'Breit (>15 cm)' },
+      { n: 1, text: 'Eng' }
+    ]
+  }
+];
+
+function startTinetti() {
+  state = { type: 'tinetti', step: 0, answers: [] };
+  document.getElementById('assessment-title').textContent = 'Tinetti';
+  renderTinettiStep();
+  show('screen-assessment');
+}
+
+function renderTinettiStep() {
+  const i = state.step;
+  const q = TINETTI[i];
+  document.getElementById('assessment-step').textContent = (i + 1) + '/' + TINETTI.length;
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = q.part === 'Gleichgewicht' ? 'Teil 1 · Gleichgewicht' : 'Teil 2 · Gang';
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.title;
+  content.appendChild(title);
+
+  q.options.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.setAttribute('data-focus', '');
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = o.n;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    txt.textContent = o.text;
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickTinetti(o.n);
+    content.appendChild(el);
+  });
+
+  const sum = state.answers.reduce((a, b) => a + b, 0);
+  document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
+  document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + TINETTI.length;
+  content.scrollTop = 0;
+  resetFocus();
+}
+
+function pickTinetti(n) {
+  state.answers.push(n);
+  state.step++;
+  if (state.step >= TINETTI.length) {
+    finishTinetti();
+  } else {
+    renderTinettiStep();
+  }
+}
+
+function finishTinetti() {
+  const score = state.answers.reduce((a, b) => a + b, 0);
+  // Teilsummen pro Abschnitt für den Hinweistext —
+  // 9 Items Gleichgewicht + 10 Items Gang = 19 insgesamt.
+  const sumGG = state.answers.slice(0, 9).reduce((a, b) => a + b, 0);
+  const sumGang = state.answers.slice(9, 19).reduce((a, b) => a + b, 0);
+  let risk, hint;
+  // Cutoffs nach Kompendium Maria-Hötte-Stift.
+  if (score >= 24) {
+    risk = 'Kein/geringes Sturzrisiko';
+    hint = 'GG ' + sumGG + ' · Gang ' + sumGang + '. Standardprophylaxe, Bewegung fördern, jährliche Wiederholung.';
+  } else if (score >= 19) {
+    risk = 'Moderates Sturzrisiko';
+    hint = 'GG ' + sumGG + ' · Gang ' + sumGang + '. Sturzprophylaxe-Maßnahmen planen, Hilfsmittel und Umgebung prüfen.';
+  } else {
+    risk = 'Hohes Sturzrisiko (5-fach)';
+    hint = 'GG ' + sumGG + ' · Gang ' + sumGang + '. Engmaschige Begleitung, Transferschulung, Sturzereignisse dokumentieren.';
+  }
+  showResult({
+    title: 'Tinetti',
+    label: 'Gesamtscore (0–26)',
+    score: String(score),
+    risk: risk,
+    hint: hint
+  });
 }
 
 // ========== BRISTOL ==========
