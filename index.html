@@ -174,6 +174,27 @@
     padding: 20px 6px;
     line-height: 1.5;
   }
+  /* Phillips und andere Befund-Tests:
+     zweizeiliger option-text (Fett + kleinerer Zusatz) und
+     dezenter Hinweistext unterhalb der Optionen. */
+  .option-text .opt-head {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .option-text .opt-hint {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .phillips-hint {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.4;
+    padding: 6px 2px 0;
+    margin-top: 4px;
+    border-top: 1px solid var(--divider);
+  }
 
   /* ===== QUESTION ===== */
   .q-label {
@@ -499,7 +520,7 @@ const CHAPTERS = [
     dnqp: 'Dekubitusprophylaxe',
     instruments: [
       { id: 'braden',   name: 'Braden-Skala',        sub: '6 Kriterien · 6–23', start: 'startBraden' },
-      { id: 'phillips', name: 'Fingertest Phillips', sub: 'Wegdrückbar?',       start: null }
+      { id: 'phillips', name: 'Fingertest Phillips', sub: 'Wegdrückbar?',       start: 'startPhillips' }
     ]
   },
   {
@@ -797,6 +818,97 @@ function finishBraden() {
   });
 }
 
+// ========== PHILLIPS ==========
+// Fingertest nach Phillips — binärer klinischer Befund zur Unterscheidung
+// von wegdrückbarem Erythem und Dekubitus Kategorie I. Kein Score, nur
+// zwei Ausgänge mit unterschiedlichen Sofortmaßnahmen.
+// Quelle: Phillips (1997) — klinischer Fingertest.
+const PHILLIPS = [
+  {
+    key:  'weg',
+    mark: 'A',
+    head: 'Wegdrückbar',
+    hint: 'Rötung wird unter dem Finger weiß'
+  },
+  {
+    key:  'nicht',
+    mark: 'B',
+    head: 'Nicht wegdrückbar',
+    hint: 'Rötung bleibt unter dem Finger'
+  }
+];
+
+function startPhillips() {
+  state = { type: 'phillips' };
+  document.getElementById('assessment-title').textContent = 'Phillips';
+  document.getElementById('assessment-step').textContent = '';
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = 'Fingertest · 3 Sek. Druck';
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = 'Rötung wegdrückbar?';
+  content.appendChild(title);
+
+  PHILLIPS.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.setAttribute('data-focus', '');
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = p.mark;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    const head = document.createElement('div');
+    head.className = 'opt-head';
+    head.textContent = p.head;
+    const sub = document.createElement('div');
+    sub.className = 'opt-hint';
+    sub.textContent = p.hint;
+    txt.appendChild(head);
+    txt.appendChild(sub);
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickPhillips(p.key);
+    content.appendChild(el);
+  });
+
+  const warn = document.createElement('div');
+  warn.className = 'phillips-hint';
+  warn.textContent = 'Dunkle Haut: auf Überwärmung, Verfärbung und Verhärtung achten.';
+  content.appendChild(warn);
+
+  document.getElementById('assessment-footer-l').textContent = 'Fingertest';
+  document.getElementById('assessment-footer-r').textContent = '1 Auswahl';
+  show('screen-assessment');
+}
+
+function pickPhillips(key) {
+  if (key === 'weg') {
+    showResult({
+      title: 'Phillips',
+      label: 'Befund',
+      score: '',
+      risk: 'Erythem · kein Dekubitus',
+      hint: 'Wegdrückbare Rötung. Druckentlastung sofort, Kontrolle nach 2 Stunden.'
+    });
+  } else {
+    showResult({
+      title: 'Phillips',
+      label: 'Befund',
+      score: '',
+      risk: 'Dekubitus Kategorie I',
+      hint: 'Nicht wegdrückbare Rötung. Sofort: Druckentlastung, Arzt, Wunddoku, Foto.'
+    });
+  }
+}
+
 // ========== BRISTOL ==========
 // Wording nach Kompendium Maria-Hötte-Stift / Caritas Münster.
 // Quelle: Lewis & Heaton (1997).
@@ -1054,7 +1166,16 @@ function finishBesd() {
 function showResult(r) {
   document.getElementById('result-title').textContent = r.title;
   document.getElementById('result-label').textContent = r.label;
-  document.getElementById('result-score').textContent = r.score;
+  // Phillips und andere Befund-Tests liefern keinen numerischen Score
+  // und setzen r.score auf leer — dann blenden wir die große Score-Zahl
+  // aus, damit das Risk-Feld prominent im Vordergrund steht.
+  const scoreEl = document.getElementById('result-score');
+  if (r.score) {
+    scoreEl.textContent = r.score;
+    scoreEl.style.display = '';
+  } else {
+    scoreEl.style.display = 'none';
+  }
   document.getElementById('result-risk').textContent = r.risk;
   document.getElementById('result-hint').textContent = r.hint;
   show('screen-result');
