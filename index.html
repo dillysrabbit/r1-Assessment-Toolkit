@@ -309,10 +309,14 @@
       <div class="list-item-title">NRS</div>
       <div class="list-item-sub">Schmerzintensität · 0–10</div>
     </div>
+    <div class="list-item" onclick="startBesd()">
+      <div class="list-item-title">BESD</div>
+      <div class="list-item-sub">Schmerz bei Demenz · 5 Kriterien</div>
+    </div>
   </div>
 </div>
 
-<!-- ===== ASSESSMENT SCREEN (generic: Braden, Bristol) ===== -->
+<!-- ===== ASSESSMENT SCREEN (generic: Braden, Bristol, BESD) ===== -->
 <div id="screen-assessment" class="screen">
   <div class="header">
     <button class="header-btn" onclick="goHome()">←</button>
@@ -637,6 +641,133 @@ function pickNRS(n) {
     title: 'NRS',
     label: 'Schmerzintensität (0–10)',
     score: String(n),
+    risk: risk,
+    hint: hint
+  });
+}
+
+// ========== BESD ==========
+// Beurteilung von Schmerzen bei Demenz — deutsche Fassung der PAINAD-Skala.
+// 5 Items, je 0–2 Punkte, Summe 0–10.
+const BESD = [
+  {
+    title: 'Atmung',
+    options: [
+      { n: 0, text: 'Normal' },
+      { n: 1, text: 'Gelegentlich angestrengt; kurze Phasen von Hyperventilation' },
+      { n: 2, text: 'Lautstark angestrengt; lange Hyperventilation; Cheyne-Stokes-Atmung' }
+    ]
+  },
+  {
+    title: 'Negative Lautäußerung',
+    options: [
+      { n: 0, text: 'Keine' },
+      { n: 1, text: 'Gelegentliches Stöhnen oder Ächzen; leises negatives Äußern' },
+      { n: 2, text: 'Wiederholtes beunruhigtes Rufen; lautes Stöhnen; Weinen' }
+    ]
+  },
+  {
+    title: 'Gesichtsausdruck',
+    options: [
+      { n: 0, text: 'Lächelnd oder nichtssagend' },
+      { n: 1, text: 'Traurig, ängstlich oder sorgenvoller Blick' },
+      { n: 2, text: 'Grimassieren' }
+    ]
+  },
+  {
+    title: 'Körpersprache',
+    options: [
+      { n: 0, text: 'Entspannt' },
+      { n: 1, text: 'Angespannte Haltung; nervös hin und her gehen; nesteln' },
+      { n: 2, text: 'Starr; geballte Fäuste; Knie angezogen; Wegstoßen; Schlagen' }
+    ]
+  },
+  {
+    title: 'Trost',
+    options: [
+      { n: 0, text: 'Trösten nicht notwendig' },
+      { n: 1, text: 'Ablenken oder Beruhigen durch Stimme oder Berührung möglich' },
+      { n: 2, text: 'Trösten, Ablenken, Beruhigen nicht möglich' }
+    ]
+  }
+];
+
+function startBesd() {
+  state = { type: 'besd', step: 0, answers: [] };
+  document.getElementById('assessment-title').textContent = 'BESD';
+  renderBesdStep();
+  show('screen-assessment');
+}
+
+function renderBesdStep() {
+  const i = state.step;
+  const q = BESD[i];
+  document.getElementById('assessment-step').textContent = (i + 1) + '/' + BESD.length;
+
+  const content = document.getElementById('assessment-content');
+  content.innerHTML = '';
+
+  const label = document.createElement('div');
+  label.className = 'q-label';
+  label.textContent = 'Kriterium ' + (i + 1);
+  content.appendChild(label);
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.title;
+  content.appendChild(title);
+
+  q.options.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    const num = document.createElement('div');
+    num.className = 'option-num';
+    num.textContent = o.n;
+    const txt = document.createElement('div');
+    txt.className = 'option-text';
+    txt.textContent = o.text;
+    el.appendChild(num);
+    el.appendChild(txt);
+    el.onclick = () => pickBesd(o.n);
+    content.appendChild(el);
+  });
+
+  const sum = state.answers.reduce((a, b) => a + b, 0);
+  document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
+  document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + BESD.length;
+  content.scrollTop = 0;
+}
+
+function pickBesd(n) {
+  state.answers.push(n);
+  state.step++;
+  if (state.step >= BESD.length) {
+    finishBesd();
+  } else {
+    renderBesdStep();
+  }
+}
+
+function finishBesd() {
+  const score = state.answers.reduce((a, b) => a + b, 0);
+  let risk, hint;
+  if (score === 0) {
+    risk = 'Kein Schmerz';
+    hint = 'Keine Hinweise auf Schmerz. Erneute Beobachtung nach Plan oder bei Zustandsänderung.';
+  } else if (score <= 3) {
+    risk = 'Leichter Schmerz';
+    hint = 'Schmerzverdacht. Nicht-medikamentöse Maßnahmen prüfen, Verlauf engmaschig dokumentieren.';
+  } else if (score <= 6) {
+    risk = 'Mäßiger Schmerz';
+    hint = 'Behandlungsbedürftig. Analgesie nach Schema, regelmäßige Verlaufskontrolle.';
+  } else {
+    risk = 'Starker Schmerz';
+    hint = 'Akuter Handlungsbedarf. Analgesie eskalieren, ärztliche Rücksprache.';
+  }
+  showResult({
+    title: 'BESD',
+    label: 'Gesamtscore (0–10)',
+    score: String(score),
     risk: risk,
     hint: hint
   });
