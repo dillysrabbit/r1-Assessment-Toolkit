@@ -312,6 +312,23 @@
     box-shadow: var(--shadow);
   }
   .btn-primary:active { opacity: 0.75; }
+
+  /* ===== FOCUS (scroll-wheel navigation) ===== */
+  .list-item.focused,
+  .option.focused {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    border-left-color: var(--accent);
+    box-shadow: 0 2px 5px rgba(234, 78, 0, 0.22);
+  }
+  .nrs-btn.focused {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+  }
+  .btn-primary.focused {
+    box-shadow: 0 0 0 2px #0a0a0a, var(--shadow);
+  }
 </style>
 </head>
 <body>
@@ -324,19 +341,19 @@
     <button class="header-btn ghost">←</button>
   </div>
   <div class="content">
-    <div class="list-item" onclick="startBraden()">
+    <div class="list-item" data-focus onclick="startBraden()">
       <div class="list-item-title">Braden</div>
       <div class="list-item-sub">Dekubitusrisiko · 6 Kriterien</div>
     </div>
-    <div class="list-item" onclick="startBristol()">
+    <div class="list-item" data-focus onclick="startBristol()">
       <div class="list-item-title">Bristol</div>
       <div class="list-item-sub">Stuhlform · 7 Typen</div>
     </div>
-    <div class="list-item" onclick="startNRS()">
+    <div class="list-item" data-focus onclick="startNRS()">
       <div class="list-item-title">NRS</div>
       <div class="list-item-sub">Schmerzintensität · 0–10</div>
     </div>
-    <div class="list-item" onclick="startBesd()">
+    <div class="list-item" data-focus onclick="startBesd()">
       <div class="list-item-title">BESD</div>
       <div class="list-item-sub">Schmerz bei Demenz · 5 Kriterien</div>
     </div>
@@ -369,19 +386,19 @@
     <div class="q-title">Stärkster Schmerz jetzt?</div>
     <div class="nrs-wrap">
       <div class="nrs-row top">
-        <button class="nrs-btn" onclick="pickNRS(0)">0</button>
-        <button class="nrs-btn" onclick="pickNRS(1)">1</button>
-        <button class="nrs-btn" onclick="pickNRS(2)">2</button>
-        <button class="nrs-btn" onclick="pickNRS(3)">3</button>
-        <button class="nrs-btn" onclick="pickNRS(4)">4</button>
-        <button class="nrs-btn" onclick="pickNRS(5)">5</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(0)">0</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(1)">1</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(2)">2</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(3)">3</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(4)">4</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(5)">5</button>
       </div>
       <div class="nrs-row bot">
-        <button class="nrs-btn" onclick="pickNRS(6)">6</button>
-        <button class="nrs-btn" onclick="pickNRS(7)">7</button>
-        <button class="nrs-btn" onclick="pickNRS(8)">8</button>
-        <button class="nrs-btn" onclick="pickNRS(9)">9</button>
-        <button class="nrs-btn" onclick="pickNRS(10)">10</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(6)">6</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(7)">7</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(8)">8</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(9)">9</button>
+        <button class="nrs-btn" data-focus onclick="pickNRS(10)">10</button>
       </div>
     </div>
     <div class="nrs-legend">
@@ -406,7 +423,7 @@
     <div class="result-score" id="result-score">0</div>
     <div class="result-risk" id="result-risk"></div>
     <div class="result-hint" id="result-hint"></div>
-    <button class="btn-primary" onclick="goHome()">Zurück zur Liste</button>
+    <button class="btn-primary" data-focus onclick="goHome()">Zurück zur Liste</button>
   </div>
 </div>
 
@@ -419,6 +436,7 @@ function show(id) {
   document.getElementById(id).classList.add('active');
   const c = document.getElementById(id).querySelector('.content');
   if (c) c.scrollTop = 0;
+  resetFocus();
 }
 
 function goHome() {
@@ -511,6 +529,7 @@ function renderBradenStep() {
   q.options.forEach(o => {
     const el = document.createElement('div');
     el.className = 'option';
+    el.setAttribute('data-focus', '');
     const num = document.createElement('div');
     num.className = 'option-num';
     num.textContent = o.n;
@@ -527,6 +546,7 @@ function renderBradenStep() {
   document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
   document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + BRADEN.length;
   content.scrollTop = 0;
+  resetFocus();
 }
 
 function pickBraden(n) {
@@ -599,6 +619,7 @@ function startBristol() {
   BRISTOL.forEach(o => {
     const el = document.createElement('div');
     el.className = 'option';
+    el.setAttribute('data-focus', '');
     const num = document.createElement('div');
     num.className = 'option-num';
     num.textContent = o.n;
@@ -747,6 +768,7 @@ function renderBesdStep() {
   q.options.forEach(o => {
     const el = document.createElement('div');
     el.className = 'option';
+    el.setAttribute('data-focus', '');
     const num = document.createElement('div');
     num.className = 'option-num';
     num.textContent = o.n;
@@ -763,6 +785,7 @@ function renderBesdStep() {
   document.getElementById('assessment-footer-l').textContent = 'Teilscore ' + sum;
   document.getElementById('assessment-footer-r').textContent = state.answers.length + ' von ' + BESD.length;
   content.scrollTop = 0;
+  resetFocus();
 }
 
 function pickBesd(n) {
@@ -809,6 +832,82 @@ function showResult(r) {
   document.getElementById('result-hint').textContent = r.hint;
   show('screen-result');
 }
+
+// ========== FOCUS NAVIGATION (scroll wheel + PTT + keys) ==========
+// The R1 hardware sends scroll-wheel events as window.onScrollUp /
+// window.onScrollDown and the side button as window.onPTTDown (via the
+// Rabbit Creations runtime). In a normal browser we fall back to DOM
+// wheel and keyboard events so testing on a desktop stays possible.
+// Touch keeps working in parallel.
+let focusIndex = 0;
+let wheelLock = 0;
+
+function getFocusables() {
+  const active = document.querySelector('.screen.active');
+  if (!active) return [];
+  return Array.from(active.querySelectorAll('[data-focus]'));
+}
+
+function setFocus(i) {
+  const list = getFocusables();
+  if (!list.length) { focusIndex = 0; return; }
+  focusIndex = Math.max(0, Math.min(list.length - 1, i));
+  list.forEach((el, idx) => {
+    el.classList.toggle('focused', idx === focusIndex);
+  });
+  const el = list[focusIndex];
+  if (el && typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function resetFocus() {
+  focusIndex = 0;
+  setFocus(0);
+}
+
+function focusMove(delta) {
+  const list = getFocusables();
+  if (!list.length) return;
+  const next = Math.max(0, Math.min(list.length - 1, focusIndex + delta));
+  if (next !== focusIndex) setFocus(next);
+}
+
+function focusActivate() {
+  const list = getFocusables();
+  const el = list[focusIndex];
+  if (el) el.click();
+}
+
+// Desktop fallback: DOM wheel events
+document.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const now = Date.now();
+  if (now - wheelLock < 80) return;
+  wheelLock = now;
+  focusMove(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+
+// Desktop fallback: arrow keys, Enter/Space to activate, Esc/Backspace home
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    e.preventDefault(); focusMove(1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault(); focusMove(-1);
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault(); focusActivate();
+  } else if (e.key === 'Escape' || e.key === 'Backspace') {
+    e.preventDefault(); goHome();
+  }
+});
+
+// Rabbit R1 Creations runtime hooks
+window.onScrollUp = () => focusMove(-1);
+window.onScrollDown = () => focusMove(1);
+window.onPTTDown = () => focusActivate();
+
+// Initial focus once the DOM is parsed
+resetFocus();
 </script>
 </body>
 </html>
