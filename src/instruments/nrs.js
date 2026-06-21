@@ -1,9 +1,12 @@
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Numerische Rating-Skala zur Selbsteinschätzung der Schmerzintensität. Die Person nennt einen Wert von 0 (kein Schmerz) bis 10 (stärkster vorstellbarer Schmerz). Voraussetzung ist, dass die Person auskunftsfähig ist – andernfalls BESD oder ECPA verwenden.';
 
 export function startNRS() {
-  show('screen-nrs');
+  showIntro('NRS', INTRO, () => show('screen-nrs'));
 }
 
 export function pickNRS(n) {

@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Beurteilt Gleichgewicht (Teil 1) und Gang (Teil 2) durch direkte Beobachtung. Lasse die jeweilige Bewegung ausführen und vergib pro Aufgabe die beobachtete Stufe. Maximal 26 Punkte – je niedriger, desto höher das Sturzrisiko. Feste Schuhe und sichere Umgebung sicherstellen.';
 
 const TINETTI = [
   { part: 'Gleichgewicht', title: 'Gleichgewicht im Sitzen', options: [{ n: 0, text: 'Unsicher' }, { n: 1, text: 'Sicher' }] },
@@ -26,6 +29,10 @@ const TINETTI = [
 ];
 
 export function startTinetti() {
+  showIntro('Tinetti-Test (POMA)', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'tinetti', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'Tinetti';
   renderStep();

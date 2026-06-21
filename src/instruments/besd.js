@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Fremdeinschätzung von Schmerz bei Demenz oder eingeschränkter Kommunikation. Beobachte die 5 Kategorien während Bewegung/Belastung und vergib je 0–2 Punkte. Summe 0–10 – höhere Werte sprechen für Schmerz. Werte sind nicht direkt mit der NRS vergleichbar.';
 
 const BESD = [
   { title: 'Atmung', options: [{ n: 0, text: 'Normal' }, { n: 1, text: 'Gelegentlich erschwert' }, { n: 2, text: 'Laut / angestrengt' }] },
@@ -12,6 +15,10 @@ const BESD = [
 ];
 
 export function startBesd() {
+  showIntro('BESD', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'besd', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'BESD';
   renderStep();

@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Verhaltensbasierte Schmerzerfassung bei schwerer Demenz. Beurteile 4 Items vor der Pflege (Dim A · Ruhe) und 4 Items während der Pflege (Dim B). Je Item 0–4 Punkte, Summe 0–32. Beobachtung im konkreten Pflegekontext durchführen.';
 
 const ECPA = [
   { dim: 'A', dimLabel: 'Ruhe', title: 'Gesichtsausdruck', options: [{ n: 0, text: 'Entspannt' }, { n: 1, text: 'Besorgt' }, { n: 2, text: 'Grimassieren' }, { n: 3, text: 'Verkrampft' }, { n: 4, text: 'Erstarrt' }] },
@@ -15,6 +18,10 @@ const ECPA = [
 ];
 
 export function startEcpa() {
+  showIntro('ECPA', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'ecpa', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'ECPA';
   renderStep();

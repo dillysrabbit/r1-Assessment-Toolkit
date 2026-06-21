@@ -196,6 +196,20 @@ html, body {
   border-top: 1px solid var(--divider);
 }
 
+/* ===== INTRO / HINWEIS ===== */
+.intro-text {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.5;
+  background: var(--surface);
+  border: 1px solid var(--surface2);
+  border-left: 4px solid var(--accent);
+  padding: 10px 11px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+
 /* ===== QUESTION ===== */
 .q-label {
   font-size: 10px;

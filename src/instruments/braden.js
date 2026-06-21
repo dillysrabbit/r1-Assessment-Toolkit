@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Risikoeinschätzung für Dekubitus. Bewerte alle 6 Kriterien anhand des aktuellen Zustands und wähle je Kriterium die zutreffende Stufe. Niedrige Gesamtpunktzahl (6–23) bedeutet höheres Risiko. Bei Risikopatienten regelmäßig und bei Zustandsänderung wiederholen.';
 
 const BRADEN = [
   { title: 'Sensorisches Empfindungsvermögen', options: [
@@ -31,6 +34,10 @@ const BRADEN = [
 ];
 
 export function startBraden() {
+  showIntro('Braden-Skala', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'braden', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'Braden';
   renderStep();

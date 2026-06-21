@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Orientierender Test kognitiver Funktionen (Mini-Mental-Status). Stelle die 11 Aufgaben in ruhiger Umgebung und vergib die erreichten Punkte. Maximal 30 – niedrigere Werte sprechen für stärkere Beeinträchtigung. Seh- und Hörhilfen bereitstellen; das Ergebnis ersetzt keine ärztliche Diagnose.';
 
 const MMST = [
   { title: 'Zeitliche Orientierung', desc: 'Jahr, Jahreszeit, Monat, Tag, Wochentag', max: 5 },
@@ -25,6 +28,10 @@ function labelForCount(n, max) {
 }
 
 export function startMmst() {
+  showIntro('MMST', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'mmst', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'MMST';
   renderStep();

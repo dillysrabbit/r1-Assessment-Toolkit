@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Schnelltest bei Schlaganfall-Verdacht. Prüfe Gesicht (lächeln lassen), Arme (beide heben lassen) und Sprache (Satz nachsprechen lassen). Schon EIN auffälliger Punkt ist ein Notfall: sofort 112 rufen und Uhrzeit des Symptombeginns notieren. Time is Brain.';
 
 const FAST = [
   { letter: 'F', title: 'Face · Gesicht', desc: 'Person bitten zu lächeln.', options: [{ n: 0, head: 'Symmetrisch', hint: 'Beide Mundwinkel gleich' }, { n: 1, head: 'Mundwinkel hängt', hint: 'Einseitig herabhängend' }] },
@@ -10,6 +13,10 @@ const FAST = [
 ];
 
 export function startFast() {
+  showIntro('FAST-Test', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'fast', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'FAST';
   renderStep();

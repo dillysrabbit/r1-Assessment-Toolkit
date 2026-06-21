@@ -1,6 +1,9 @@
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Klassifikation der Stuhlform zur Beurteilung von Verdauung und Kontinenz. Wähle den Typ (1–7), der dem beobachteten Stuhl am ehesten entspricht. Typ 1–2 = Obstipation, Typ 3–4 = Normalform, Typ 6–7 = Diarrhö. Im Stuhlprotokoll dokumentieren.';
 
 const BRISTOL = [
   { n: 1, text: 'Einzelne, harte Klümpchen' },
@@ -23,6 +26,10 @@ const RESULTS = {
 };
 
 export function startBristol() {
+  showIntro('Bristol Stool Scale', INTRO, run);
+}
+
+function run() {
   document.getElementById('assessment-title').textContent = 'Bristol';
   document.getElementById('assessment-step').textContent = '1–7';
   const content = document.getElementById('assessment-content');

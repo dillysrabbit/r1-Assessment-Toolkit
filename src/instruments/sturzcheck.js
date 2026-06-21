@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Strukturierte Erfassung von Sturz-Risikofaktoren (intrinsisch 1–6, extrinsisch 7–10). Markiere je Faktor, ob er vorliegt. Aus den vorliegenden Faktoren werden passende Interventionen abgeleitet. Ergänzt das Tinetti-Assessment um die Maßnahmenplanung.';
 
 // Checkliste Sturzprophylaxe — 10 Risikofaktoren (intrinsisch 1–6, extrinsisch 7–10).
 // Pro Faktor wird erfasst, ob er vorliegt (Nein 0 / Ja 1). Die Summe der vorliegenden
@@ -60,6 +63,10 @@ const STURZCHECK = [
 ];
 
 export function startSturzcheck() {
+  showIntro('Checkliste Sturzprophylaxe', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'sturzcheck', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'Sturz-Checkliste';
   renderStep();

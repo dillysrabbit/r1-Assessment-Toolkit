@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Strukturierte Inspektion der Mundgesundheit in 8 Kategorien. Mund mit guter Beleuchtung und Handschuhen inspizieren, Prothesen vorher herausnehmen. Je Kategorie 0–2 Punkte, Summe 0–16. Bei höheren Werten Maßnahmenplan anlegen bzw. zahnärztliche Abklärung veranlassen.';
 
 const OHAT = [
   { title: 'Lippen', options: [{ n: 0, head: 'Glatt, rosa', hint: 'Feucht, intakt' }, { n: 1, head: 'Trocken, rissig', hint: 'Gerötete Mundwinkel' }, { n: 2, head: 'Ulzeration', hint: 'Geschwollen, Blutung, Belag' }] },
@@ -15,6 +18,10 @@ const OHAT = [
 ];
 
 export function startOhat() {
+  showIntro('OHAT', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'ohat', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'OHAT';
   renderStep();

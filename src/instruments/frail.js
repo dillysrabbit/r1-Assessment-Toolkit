@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Screening auf Gebrechlichkeit (Frailty) in 5 Bereichen: F-R-A-I-L. Beantworte jede Frage mit Ja/Nein. Gesamtscore 0 = robust, 1–2 = pre-frail, ≥3 = frail. Auffällige Ergebnisse geriatrisch weiter abklären.';
 
 const FRAIL = [
   { letter: 'F', title: 'Fatigue · Erschöpfung', desc: 'Überwiegend erschöpft in den letzten 4 Wochen?', options: [{ n: 0, text: 'Nein' }, { n: 1, text: 'Ja, überwiegend' }] },
@@ -12,6 +15,10 @@ const FRAIL = [
 ];
 
 export function startFrail() {
+  showIntro('FRAIL Scale', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'frail', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'FRAIL';
   renderStep();

@@ -1,7 +1,14 @@
 import { show } from '../dom.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Fingertest zur Unterscheidung von wegdrückbarer Rötung und Dekubitus Kategorie I. Mit dem Finger 3 Sekunden auf die gerötete Stelle drücken und den Druck lösen. Wird die Haut weiß (wegdrückbar), liegt ein Erythem vor; bleibt sie rot, ein Dekubitus Kat. I. Bei dunkler Haut zusätzlich auf Überwärmung und Verhärtung achten.';
 
 export function startPhillips() {
+  showIntro('Fingertest Phillips', INTRO, run);
+}
+
+function run() {
   document.getElementById('assessment-title').textContent = 'Phillips';
   document.getElementById('assessment-step').textContent = '';
   const content = document.getElementById('assessment-content');

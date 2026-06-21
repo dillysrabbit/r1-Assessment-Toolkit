@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Erfasst die Selbständigkeit in 10 Aktivitäten des täglichen Lebens. Bewerte den tatsächlichen Ist-Zustand – also was die Person aktuell selbst tut, nicht was sie könnte. Gesamtscore 0–100: höhere Werte bedeuten mehr Selbständigkeit.';
 
 const BARTHEL = [
   { title: 'Essen / Trinken', options: [{ n: 0, text: 'Nicht möglich' }, { n: 5, text: 'Mit Hilfe (anreichen, zerkl.)' }, { n: 10, text: 'Selbständig, auch zerkleinern' }] },
@@ -17,6 +20,10 @@ const BARTHEL = [
 ];
 
 export function startBarthel() {
+  showIntro('Barthel-Index', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'barthel', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'Barthel';
   renderStep();

@@ -2,6 +2,9 @@ import S from '../state.js';
 import { show } from '../dom.js';
 import { resetFocus } from '../focus.js';
 import { showResult } from '../result.js';
+import { showIntro } from '../intro.js';
+
+const INTRO = 'Screening auf Mangelernährung (Kurzform). Beantworte die 6 Fragen A–F anhand der letzten 3 Monate und des aktuellen BMI. Gesamtscore 0–14: ≤7 Mangelernährung, 8–11 Risiko, ≥12 normal. Bei auffälligem Ergebnis Ernährungsanamnese vertiefen.';
 
 const MNA = [
   { letter: 'A', title: 'Nahrungsaufnahme letzte 3 Mon.', options: [{ n: 0, text: 'Starke Abnahme' }, { n: 1, text: 'Leichte Abnahme' }, { n: 2, text: 'Keine Abnahme' }] },
@@ -13,6 +16,10 @@ const MNA = [
 ];
 
 export function startMna() {
+  showIntro('MNA-SF', INTRO, run);
+}
+
+function run() {
   S.state = { type: 'mna', step: 0, answers: [] };
   document.getElementById('assessment-title').textContent = 'MNA-SF';
   renderStep();
