@@ -1,6 +1,7 @@
 import { startBraden } from './instruments/braden.js';
 import { startPhillips } from './instruments/phillips.js';
 import { startTinetti } from './instruments/tinetti.js';
+import { startSturzcheck } from './instruments/sturzcheck.js';
 import { startMna } from './instruments/mna.js';
 import { startBristol } from './instruments/bristol.js';
 import { startNRS } from './instruments/nrs.js';
@@ -23,7 +24,8 @@ export const CHAPTERS = [
   {
     id: 'sturz', num: 2, name: 'Sturz', dnqp: 'Sturzprophylaxe',
     instruments: [
-      { id: 'tinetti', name: 'Tinetti-Test (POMA)', sub: 'Gleichgewicht + Gang · 0–26', start: startTinetti }
+      { id: 'tinetti', name: 'Tinetti-Test (POMA)', sub: 'Gleichgewicht + Gang · 0–26', start: startTinetti },
+      { id: 'sturzcheckliste', name: 'Checkliste Sturzprophylaxe', sub: '10 Risikofaktoren · 0–10', start: startSturzcheck }
     ]
   },
   {
